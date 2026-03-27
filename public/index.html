@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0F172A">
+<title>Daily Prime — Andrew</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body, #root { min-height:100vh; min-height:100dvh; }
+  body { background:#0F172A; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  button { font-family:inherit; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+const e = React.createElement;
+const { useState, useEffect, useCallback, useRef } = React;
+
+const MANTRAS = [
+  "I am loved. I am enough.",
+  "I don't need anything outside of me to feel whole.",
+  "I am free. I choose how I feel.",
+  "My peace is mine. Nothing can take it.",
+  "I am stronger than any craving. Always.",
+  "I am becoming the person I want to be.",
+  "I breathe deeply. I am alive. That's enough.",
+  "I release what doesn't serve me.",
+  "Every clean breath is proof I'm winning.",
+  "I am worthy of feeling good naturally.",
+  "My body is healing. My mind is clearing.",
+  "I trust myself. I trust the process.",
+  "Today I choose freedom over habit.",
+  "I don't need a crutch. I am the strength.",
+  "I am proud of who I'm becoming.",
+];
+
+const PRIMES = [
+  { t:"You're not giving anything up", b:"Vaping doesn't relax you — it creates the tension it pretends to fix. Every hit resets the withdrawal clock. You're not losing a crutch. You're dropping a weight." },
+  { t:"The craving is a countdown", b:"A craving lasts 3–5 minutes. One song. One glass of water. You've sat through longer ads. Just ride this one out." },
+  { t:"Your brain is rewiring right now", b:"Every hour without nicotine, your dopamine receptors heal. You're literally rebuilding the hardware that lets you enjoy normal life again." },
+  { t:"You're not 'trying to quit'", b:"You've already quit. A non-vaper doesn't vape. That's you now. There's no decision left to make." },
+  { t:"Nicotine is a terrible negotiator", b:"It'll say 'just one.' It'll say 'start fresh Monday.' Same lines every time. You already know the script." },
+  { t:"Identity over willpower", b:"'I don't vape' is stronger than 'I'm trying not to vape.' One is identity. The other is a battle. Choose the easier one." },
+  { t:"Your body is already thanking you", b:"24 hours: heart rate normalises. 48 hours: taste sharpens. 2 weeks: lungs improve. The healing has begun — don't interrupt it." },
+  { t:"You chose this", b:"Nobody forced you. You looked at the deal nicotine was offering and decided it wasn't worth it. That's clarity, not deprivation." },
+  { t:"You're stronger than a chemical", b:"Nicotine has a half-life of 2 hours. It fades fast so you need more. That's not a powerful adversary — that's a needy one." },
+  { t:"Sleep is about to get incredible", b:"Nicotine fragments your sleep. Once it's out, you'll hit deeper sleep stages. Better recovery, better mood, better everything." },
+  { t:"Progress isn't always visible", b:"Hard days aren't failure — it's your brain throwing a tantrum because the old pattern is dying. Tantrums mean you're winning." },
+  { t:"The last one wasn't special", b:"You can't remember what it tasted like. It wasn't meaningful. Just another hit in a chain of thousands. Nothing to miss." },
+  { t:"You're not missing out", b:"Nobody at the end of a great night thinks 'that was amazing because I vaped.' Nicotine adds nothing. It just eases its own withdrawal." },
+  { t:"Stress isn't a reason", b:"Non-vapers handle the exact same stress. They just don't have a chemical tricking them into thinking they need a device to cope." },
+  { t:"6 months from now", b:"Deeper sleep, more energy, no more patting your pockets. That person isn't superhuman. They just got through the next few weeks." },
+];
+
+const BW = [
+  { id:"s1", cat:"sandy", label:"Sandy — Morning Routine", time:"10 min", url:"https://www.youtube.com/watch?v=Gb9YxCC5WBw" },
+  { id:"s2", cat:"sandy", label:"Sandy — Stress & Anxiety Relief", time:"15 min", url:"https://www.youtube.com/watch?v=yFBHfjxDFkY" },
+  { id:"s3", cat:"sandy", label:"Sandy — Deep Relaxation", time:"20 min", url:"https://www.youtube.com/watch?v=iaQed_Xdyvw" },
+  { id:"wh1", cat:"wimhof", label:"Wim Hof — Guided Breathing", time:"11 min", url:"https://www.youtube.com/watch?v=BJ-OVi4CNZI" },
+  { id:"wh2", cat:"wimhof", label:"Wim Hof — Power Breathing", time:"10 min", url:"https://www.youtube.com/watch?v=tybOi4hjZFQ" },
+];
+
+const MILES = [
+  { d:3, e:"🌱", l:"Seedling", m:"Three days in. The roots are growing." },
+  { d:7, e:"✨", l:"One Week", m:"Seven days primed. You're building something real." },
+  { d:14, e:"💪", l:"Fortnight", m:"Two weeks strong. This is becoming who you are." },
+  { d:21, e:"🧠", l:"Rewired", m:"21 days — new neural pathways are forming." },
+  { d:30, e:"🔥", l:"On Fire", m:"A full month. You're a different person now." },
+  { d:50, e:"⚡", l:"Unstoppable", m:"50 days. Most people never get here." },
+  { d:75, e:"🏔️", l:"Summit", m:"75 days. This isn't a phase." },
+  { d:100, e:"👑", l:"Century", m:"100 days. You are the proof that change is real." },
+];
+
+const LS = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+const tk = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const di = () => { const n=new Date(); return Math.floor((n-new Date(n.getFullYear(),0,0))/864e5); };
+const gr = () => { const h=new Date().getHours(); return h<12?"Good morning":h<17?"Good afternoon":"Good evening"; };
+
+function calcStreak(dates, today) {
+  if (!dates.includes(today)) return 0;
+  let s=1; const t=new Date(today);
+  for (let i=1;i<400;i++) {
+    const d=new Date(t); d.setDate(d.getDate()-i);
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if (dates.includes(k)) s++; else break;
+  }
+  return s;
+}
+
+function App() {
+  const [data, setData] = useState(() => LS.get("ap-v3") || { dates:[], bw:[] });
+  const [view, setView] = useState("home");
+  const [step, setStep] = useState(0);
+  const [celeb, setCeleb] = useState(null);
+  const [ba, setBa] = useState(false);
+  const [bp, setBp] = useState("");
+  const [br, setBr] = useState(0);
+
+  const today = tk();
+  const doy = di();
+  const mantra = MANTRAS[doy % MANTRAS.length];
+  const prime = PRIMES[doy % PRIMES.length];
+  const primed = data.dates.includes(today);
+
+  const save = useCallback((nd) => { setData(nd); LS.set("ap-v3", nd); }, []);
+
+  // Notifications
+  useEffect(() => {
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  }, []);
+
+  useEffect(() => {
+    if (primed) return;
+    const id = setInterval(() => {
+      const h = new Date().getHours();
+      if (h >= 9 && h < 12 && "Notification" in window && Notification.permission === "granted") {
+        new Notification("Hey Andrew 👋", { body:"You haven't primed yet today. 10 minutes — you're worth it." });
+      }
+    }, 20*60000);
+    // fire once on load if in window
+    setTimeout(() => {
+      const h = new Date().getHours();
+      if (h >= 9 && h < 12 && !primed && "Notification" in window && Notification.permission === "granted") {
+        new Notification("Hey Andrew 👋", { body:"You haven't primed yet today. 10 minutes — you're worth it." });
+      }
+    }, 10000);
+    return () => clearInterval(id);
+  }, [primed]);
+
+  const completePrime = useCallback(() => {
+    const nd = [...data.dates, today];
+    const s = calcStreak(nd, today);
+    save({ ...data, dates: nd });
+    const mile = MILES.find(m => m.d === s);
+    if (mile) setCeleb(mile);
+    else setView("primed");
+  }, [data, today, save]);
+
+  // Breathing
+  useEffect(() => {
+    if (!ba) return;
+    let c=false, rd=0;
+    (async()=>{
+      while(!c && rd<3) {
+        setBp("Breathe in..."); await new Promise(r=>setTimeout(r,4000)); if(c)return;
+        setBp("Hold..."); await new Promise(r=>setTimeout(r,4000)); if(c)return;
+        setBp("Breathe out slowly..."); await new Promise(r=>setTimeout(r,6000)); if(c)return;
+        rd++; setBr(rd);
+      }
+      if(!c){setBp("Done. You're good. 💪");await new Promise(r=>setTimeout(r,3000));setBa(false);setBp("");setBr(0);}
+    })();
+    return()=>{c=true;};
+  },[ba]);
+
+  const streak = primed ? calcStreak(data.dates, today) : 0;
+  const nextM = MILES.find(m=>m.d>streak) || MILES[MILES.length-1];
+  const curM = [...MILES].reverse().find(m=>streak>=m.d);
+  const pct = nextM ? Math.min((streak/nextM.d)*100,100) : 100;
+  const bwToday = data.bw.filter(x=>x.dt===today).length;
+
+  const S = {
+    ctr: { minHeight:'100vh', minHeight:'100dvh', background:'linear-gradient(170deg,#0F172A 0%,#1E293B 40%,#0F172A 100%)', display:'flex', justifyContent:'center', padding:'20px 16px' },
+    inn: { width:'100%', maxWidth:440, display:'flex', flexDirection:'column', gap:12 },
+    back: { background:'none', border:'none', color:'#64748B', fontSize:13, fontWeight:600, cursor:'pointer', textAlign:'left', padding:'8px 0', marginBottom:4 },
+    card: { background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:16, padding:20 },
+    btn: { width:'100%', padding:'16px 20px', fontSize:15, fontWeight:700, color:'#fff', border:'none', borderRadius:14, cursor:'pointer', letterSpacing:0.3, textAlign:'center', display:'block', textDecoration:'none' },
+    secBtn: { background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.07)', borderRadius:14, padding:'16px 12px', textAlign:'center', cursor:'pointer', color:'#E2E8F0' },
+    statBox: { background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:12, padding:'14px 12px', textAlign:'center' },
+    mantra: { background:'linear-gradient(135deg,rgba(167,139,250,0.08),rgba(167,139,250,0.03))', border:'1px solid rgba(167,139,250,0.15)', borderRadius:14, padding:'16px 20px', fontSize:17, fontWeight:600, color:'#C4B5FD', lineHeight:1.5, textAlign:'center', fontStyle:'italic' },
+    stepN: { width:28, height:28, borderRadius:'50%', background:'rgba(96,165,250,0.15)', color:'#60A5FA', fontSize:13, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', marginBottom:12 },
+    bwI: { display:'flex', alignItems:'center', gap:12, padding:'14px 16px', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:12, marginBottom:8, textDecoration:'none', cursor:'pointer', color:'#94A3B8' },
+  };
+
+  // ── CELEBRATION ──
+  if (celeb) return e('div',{style:S.ctr},
+    e('div',{style:S.inn},
+      e('div',{style:{textAlign:'center',padding:'60px 20px'}},
+        e('div',{style:{fontSize:72,marginBottom:16}},celeb.e),
+        e('div',{style:{fontSize:32,fontWeight:800,color:'#F1F5F9',marginBottom:8}},celeb.l),
+        e('div',{style:{fontSize:16,color:'#94A3B8',lineHeight:1.6,marginBottom:20}},celeb.m),
+        e('div',{style:{fontSize:64,fontWeight:800,color:'#34D399',margin:'16px 0'}},celeb.d),
+        e('div',{style:{fontSize:14,color:'#6EE7B7',fontWeight:600,marginBottom:24}},'days primed'),
+        e('div',{style:S.mantra},mantra),
+        e('button',{onClick:()=>{setCeleb(null);setView("primed");},style:{...S.btn,marginTop:24,background:'linear-gradient(135deg,#34D399,#10B981)'}},"Let's go")
+      )
+    )
+  );
+
+  // ── PRIMING FLOW ──
+  if (view==="prime") return e('div',{style:S.ctr},
+    e('div',{style:S.inn},
+      e('button',{onClick:()=>{setView("home");setStep(0);},style:S.back},'← Back'),
+      e('div',{style:{textAlign:'center',marginBottom:24}},
+        e('div',{style:{fontSize:11,fontWeight:700,color:'#60A5FA',letterSpacing:2,textTransform:'uppercase',marginBottom:4}},'MORNING PRIME'),
+        e('div',{style:{fontSize:22,fontWeight:800,color:'#F1F5F9'}},"Let's get your head right"),
+        e('div',{style:{display:'flex',justifyContent:'center',gap:8,marginTop:12}},
+          [0,1,2].map(i=>e('div',{key:i,style:{width:40,height:4,borderRadius:2,background:step>i?'#34D399':step===i?'#60A5FA':'rgba(255,255,255,0.08)'}}))
+        )
+      ),
+
+      step===0 && e('div',{style:S.card},
+        e('div',{style:S.stepN},'1'),
+        e('div',{style:{fontSize:18,fontWeight:700,color:'#F1F5F9',marginBottom:6}},'Watch this video'),
+        e('div',{style:{fontSize:13,color:'#64748B',marginBottom:16}},'Full attention. No skipping. This is your foundation.'),
+        e('a',{href:'https://youtu.be/faTGTgid8Uc?si=0UYnixchLXzCPGG0',target:'_blank',rel:'noopener noreferrer',style:{textDecoration:'none',display:'block'}},
+          e('div',{style:{background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:12,padding:'32px 20px',textAlign:'center',color:'#64748B',cursor:'pointer'}},
+            e('div',{style:{fontSize:36}},'▶'),
+            e('div',{style:{fontSize:13,fontWeight:600,color:'#94A3B8',marginTop:8}},'Open priming video')
+          )
+        ),
+        e('button',{onClick:()=>setStep(1),style:{...S.btn,marginTop:16,background:'linear-gradient(135deg,#3B82F6,#2563EB)'}},"I've watched it →")
+      ),
+
+      step===1 && e('div',{style:S.card},
+        e('div',{style:S.stepN},'2'),
+        e('div',{style:{fontSize:18,fontWeight:700,color:'#F1F5F9',marginBottom:6}},"Today's mindset"),
+        e('div',{style:{fontSize:20,fontWeight:700,color:'#60A5FA',marginTop:12,marginBottom:10,lineHeight:1.3}},prime.t),
+        e('div',{style:{fontSize:15,color:'#CBD5E1',lineHeight:1.7}},prime.b),
+        e('button',{onClick:()=>setStep(2),style:{...S.btn,marginTop:20,background:'linear-gradient(135deg,#3B82F6,#2563EB)'}},'That lands. Next →')
+      ),
+
+      step===2 && e('div',{style:S.card},
+        e('div',{style:S.stepN},'3'),
+        e('div',{style:{fontSize:18,fontWeight:700,color:'#F1F5F9',marginBottom:6}},'Say it out loud'),
+        e('div',{style:{fontSize:13,color:'#64748B',marginBottom:16}},'Close your eyes. Take a breath. Say this like you mean it:'),
+        e('div',{style:S.mantra},mantra),
+        e('div',{style:{fontSize:12,color:'#475569',marginTop:12,fontStyle:'italic',textAlign:'center'}},'Say it three times. Feel it in your chest.'),
+        e('button',{onClick:completePrime,style:{...S.btn,marginTop:20,background:'linear-gradient(135deg,#34D399,#10B981)',boxShadow:'0 4px 24px rgba(52,211,153,0.3)'}},"I said it. I'm primed. ✓")
+      )
+    )
+  );
+
+  // ── PRIMED ──
+  if (view==="primed") return e('div',{style:S.ctr},
+    e('div',{style:S.inn},
+      e('button',{onClick:()=>setView("home"),style:S.back},'← Home'),
+      e('div',{style:{textAlign:'center',padding:'40px 0 20px'}},
+        e('div',{style:{fontSize:48}},'✅'),
+        e('div',{style:{fontSize:24,fontWeight:800,color:'#34D399',marginTop:12}},"You're primed"),
+        e('div',{style:{fontSize:14,color:'#64748B',marginTop:6}},'Your head is right. Go have a great day.')
+      ),
+      e('div',{style:S.mantra},mantra),
+      e('div',{style:{...S.card,marginTop:12,textAlign:'center'}},
+        e('div',{style:{fontSize:48,fontWeight:800,color:'#34D399'}},streak),
+        e('div',{style:{fontSize:13,color:'#6EE7B7',fontWeight:600}},'day streak'),
+        curM && e('div',{style:{fontSize:12,color:'#64748B',marginTop:8}},curM.e+' '+curM.l)
+      ),
+      e('div',{style:{marginTop:16}},
+        e('div',{style:{fontSize:13,fontWeight:700,color:'#94A3B8',marginBottom:10}},'Breathwork for today'),
+        ...BW.map(v=>
+          e('a',{key:v.id,href:v.url,target:'_blank',rel:'noopener noreferrer',onClick:()=>save({...data,bw:[...data.bw,{id:v.id,dt:today}]}),style:S.bwI},
+            e('div',{style:{flex:1}},
+              e('div',{style:{fontSize:14,fontWeight:600,color:'#E2E8F0'}},v.label),
+              e('div',{style:{fontSize:11,color:'#64748B',marginTop:2}},v.time)
+            ),
+            e('div',{style:{fontSize:11,fontWeight:600,color:v.cat==='sandy'?'#A78BFA':'#60A5FA',background:v.cat==='sandy'?'rgba(167,139,250,0.1)':'rgba(96,165,250,0.1)',padding:'4px 10px',borderRadius:8}},v.cat==='sandy'?'Sandy':'Wim Hof')
+          )
+        )
+      )
+    )
+  );
+
+  // ── BREATHWORK ──
+  if (view==="breathwork") return e('div',{style:S.ctr},
+    e('div',{style:S.inn},
+      e('button',{onClick:()=>setView("home"),style:S.back},'← Home'),
+      e('div',{style:{fontSize:22,fontWeight:800,color:'#F1F5F9',marginBottom:4}},'Breathwork'),
+      e('div',{style:{fontSize:13,color:'#64748B',marginBottom:20}},'Pick one. Breathe. Feel better.'),
+      e('div',{style:{fontSize:11,fontWeight:700,color:'#A78BFA',letterSpacing:1.5,textTransform:'uppercase',marginBottom:10}},'BREATHE WITH SANDY'),
+      ...BW.filter(v=>v.cat==='sandy').map(v=>
+        e('a',{key:v.id,href:v.url,target:'_blank',rel:'noopener noreferrer',onClick:()=>save({...data,bw:[...data.bw,{id:v.id,dt:today}]}),style:S.bwI},
+          e('div',{style:{flex:1}},e('div',{style:{fontSize:14,fontWeight:600,color:'#E2E8F0'}},v.label),e('div',{style:{fontSize:11,color:'#64748B',marginTop:2}},v.time)),
+          e('div',{style:{fontSize:20}},'▶')
+        )
+      ),
+      e('div',{style:{fontSize:11,fontWeight:700,color:'#60A5FA',letterSpacing:1.5,textTransform:'uppercase',marginTop:20,marginBottom:10}},'WIM HOF METHOD'),
+      ...BW.filter(v=>v.cat==='wimhof').map(v=>
+        e('a',{key:v.id,href:v.url,target:'_blank',rel:'noopener noreferrer',onClick:()=>save({...data,bw:[...data.bw,{id:v.id,dt:today}]}),style:S.bwI},
+          e('div',{style:{flex:1}},e('div',{style:{fontSize:14,fontWeight:600,color:'#E2E8F0'}},v.label),e('div',{style:{fontSize:11,color:'#64748B',marginTop:2}},v.time)),
+          e('div',{style:{fontSize:20}},'▶')
+        )
+      )
+    )
+  );
+
+  // ── CRAVING ──
+  if (view==="craving") return e('div',{style:S.ctr},
+    e('div',{style:S.inn},
+      e('button',{onClick:()=>{setView("home");setBa(false);setBp("");setBr(0);},style:S.back},'← Home'),
+      e('div',{style:{textAlign:'center',marginBottom:20}},
+        e('div',{style:{fontSize:22,fontWeight:800,color:'#F1F5F9'}},'Craving hitting?'),
+        e('div',{style:{fontSize:14,color:'#64748B',marginTop:4}},"It'll pass in 3–5 minutes. You've got this.")
+      ),
+      ba ? e('div',{style:{textAlign:'center',padding:'40px 0'}},
+        e('div',{style:{fontSize:28,fontWeight:700,color:'#A78BFA',minHeight:40}},bp),
+        e('div',{style:{display:'flex',justifyContent:'center',gap:10,margin:'20px 0'}},
+          [0,1,2].map(i=>e('div',{key:i,style:{width:14,height:14,borderRadius:'50%',background:i<br?'#34D399':'rgba(255,255,255,0.1)',transition:'all 0.3s'}}))
+        ),
+        e('button',{onClick:()=>{setBa(false);setBp("");setBr(0);},style:{...S.btn,background:'rgba(255,255,255,0.05)',color:'#64748B',border:'1px solid rgba(255,255,255,0.1)'}},'Stop')
+      ) : e('button',{onClick:()=>setBa(true),style:{...S.btn,background:'linear-gradient(135deg,#8B5CF6,#7C3AED)',boxShadow:'0 4px 20px rgba(139,92,246,0.3)'}},'Start breathing — 4·4·6 pattern'),
+      e('div',{style:{...S.card,marginTop:24}},
+        e('div',{style:{fontSize:14,fontWeight:700,color:'#E2E8F0',marginBottom:12}},'Quick pattern interrupts'),
+        ...["💧 Drink a full glass of cold water","🚶 Walk to another room — break the loop","💪 20 push-ups or 30 squats","📱 Text someone right now","🍬 Chew gum or eat something crunchy","🎵 Play your favourite song, loud"].map((t,i)=>
+          e('div',{key:i,style:{fontSize:13,color:'#CBD5E1',padding:'6px 0',lineHeight:1.4}},t)
+        )
+      ),
+      e('div',{style:{...S.mantra,marginTop:12}},mantra)
+    )
+  );
+
+  // ── HOME ──
+  return e('div',{style:S.ctr},
+    e('div',{style:S.inn},
+      e('div',{style:{paddingTop:12,marginBottom:20}},
+        e('div',{style:{fontSize:26,fontWeight:800,color:'#F1F5F9',letterSpacing:-0.5}},gr()+', Andrew'),
+        e('div',{style:{fontSize:13,color:'#64748B',marginTop:3,fontWeight:500}},new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'}))
+      ),
+
+      // Streak
+      e('div',{style:{background:'linear-gradient(135deg,rgba(52,211,153,0.1),rgba(52,211,153,0.03))',border:'1px solid rgba(52,211,153,0.15)',borderRadius:16,padding:20,textAlign:'center'}},
+        e('div',{style:{fontSize:52,fontWeight:800,color:'#34D399',lineHeight:1,letterSpacing:-2}},streak),
+        e('div',{style:{fontSize:13,color:'#6EE7B7',fontWeight:600,marginTop:4}},'day'+(streak!==1?'s':'')+' primed'),
+        curM && e('div',{style:{fontSize:11,color:'#34D399',marginTop:6}},curM.e+' '+curM.l),
+        nextM && streak<nextM.d && e('div',{style:{marginTop:12}},
+          e('div',{style:{background:'rgba(255,255,255,0.06)',borderRadius:6,height:6,overflow:'hidden'}},
+            e('div',{style:{height:'100%',background:'linear-gradient(90deg,#34D399,#10B981)',borderRadius:6,width:pct+'%',transition:'width 0.5s'}})
+          ),
+          e('div',{style:{fontSize:10,color:'#64748B',marginTop:4}},(nextM.d-streak)+' day'+(nextM.d-streak!==1?'s':'')+' to '+nextM.e+' '+nextM.l)
+        )
+      ),
+
+      // Mantra
+      e('div',{style:S.mantra},mantra),
+
+      // Prime CTA
+      !primed ? e('button',{onClick:()=>{setView("prime");setStep(0);},style:{...S.btn,background:'linear-gradient(135deg,#3B82F6,#2563EB)',boxShadow:'0 4px 24px rgba(59,130,246,0.3)',fontSize:16,padding:'18px 20px'}},'Prime your mind')
+        : e('div',{style:{...S.btn,background:'rgba(52,211,153,0.1)',color:'#34D399',border:'1px solid rgba(52,211,153,0.15)',cursor:'default'}},'✓ Primed for today'),
+
+      // Breathwork + Craving
+      e('div',{style:{display:'flex',gap:10}},
+        e('button',{onClick:()=>setView("breathwork"),style:{...S.secBtn,flex:1}},
+          e('div',{style:{fontSize:18,marginBottom:4}},'🌬️'),
+          e('div',{style:{fontSize:13,fontWeight:600}},'Breathwork'),
+          e('div',{style:{fontSize:10,color:'#64748B',marginTop:2}},bwToday>0?bwToday+' today':'Sandy · Wim Hof')
+        ),
+        e('button',{onClick:()=>setView("craving"),style:{...S.secBtn,flex:1}},
+          e('div',{style:{fontSize:18,marginBottom:4}},'🆘'),
+          e('div',{style:{fontSize:13,fontWeight:600}},'Craving SOS'),
+          e('div',{style:{fontSize:10,color:'#64748B',marginTop:2}},'Breathing + tips')
+        )
+      ),
+
+      // Stats
+      e('div',{style:{display:'flex',gap:10}},
+        e('div',{style:{...S.statBox,flex:1}},
+          e('div',{style:{fontSize:24,fontWeight:800,color:'#F1F5F9'}},data.dates.length),
+          e('div',{style:{fontSize:10,color:'#64748B',fontWeight:600}},'total primes')
+        ),
+        e('div',{style:{...S.statBox,flex:1}},
+          e('div',{style:{fontSize:24,fontWeight:800,color:'#F1F5F9'}},data.bw.length),
+          e('div',{style:{fontSize:10,color:'#64748B',fontWeight:600}},'breathwork sessions')
+        )
+      ),
+
+      e('div',{style:{textAlign:'center',fontSize:11,color:'#334155',padding:'20px 0 16px',fontWeight:500}},"Built with love. You've got this, brother.")
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+</script>
+</body>
+</html>
